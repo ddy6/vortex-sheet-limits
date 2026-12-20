@@ -1,0 +1,18 @@
+/.lake/
+/.cache/
+/.codex/
+.DS_Store
+
+# Manuscript drafts, source material and local build output
+/paper/
+/literature/
+/output/
+*.pdf
+*.tex
+*.bib
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz

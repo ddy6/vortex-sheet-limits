@@ -1,0 +1,11 @@
+name = "vortex_sheets"
+version = "0.1.0"
+defaultTargets = ["VortexSheets"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "VortexSheets"
