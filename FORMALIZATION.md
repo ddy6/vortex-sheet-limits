@@ -4,11 +4,11 @@
 
 [Exclusion.lean](VortexSheets/Exclusion.lean) proves `no_prandtl_munk_limit` and its patch specialization `no_prandtl_munk_patch_limit`. The latter explicitly tests convergence of planar area integrals to the singular density on the horizontal segment of length two. Amplitude, support, translation, and rotation may vary with the index. The target strength must be nonzero. [Patches.lean](VortexSheets/Patches.lean) gives the stronger explicit result `no_prandtl_munk_signed_patches` for finite sums of either sign, with one frame for the combined vorticity at each index.
 
-The topology matters. For convergence to a nonzero Prandtl–Munk sheet against smooth compactly supported tests alone, `prandtl_munk_variation_tendsto_atTop` gives a necessary condition. Total absolute vorticity must tend to infinity. The theorem leaves existence under this weaker convergence undecided.
+The topology matters. If a sequence of relative equilibria converges to a nonzero Prandtl–Munk sheet against smooth compactly supported tests, `prandtl_munk_variation_tendsto_atTop` proves that its total absolute vorticity tends to infinity. The theorem leaves existence under this weaker convergence undecided.
 
 ## Reproduce the check
 
-Use [elan](https://lean-lang.org/install/manual/) and the pinned `lean-toolchain` and `lake-manifest.json`. The project uses Lean 4.24.0 and the matching mathlib release. With elan installed in its usual location, these commands run from the project root.
+Start with a fresh checkout and use [elan](https://lean-lang.org/install/manual/) with the pinned [toolchain](lean-toolchain) and [manifest](lake-manifest.json). The project uses Lean 4.24.0 and the matching mathlib release. With elan installed in its usual location, run these commands from the project root.
 
 ```sh
 export PATH="$HOME/.elan/bin:$PATH"
@@ -16,9 +16,18 @@ lake exe cache get $(awk '/^import Mathlib[.]/ {print $2}' VortexSheets/*.lean |
 lake build
 lake env lean Check.lean
 sed 's/#print axioms/#check/' Check.lean | lake env lean --stdin
+lake env lean --run ReplayProject.lean
 ```
 
-The cache step downloads precompiled dependencies. The last two commands report the dependencies on axioms and the precise statements of the audited theorems. The audit covers 51 declarations. The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The cache step downloads precompiled dependencies. `lake build` compiles the proof library from source. [Check.lean](Check.lean) prints the axioms used by each of 51 selected declarations. Each should report `propext`, `Classical.choice` and `Quot.sound`. The `sed` command prints their types so you can inspect the hypotheses and conclusions.
+
+### Kernel replay
+
+[ReplayProject.lean](ReplayProject.lean) reads the compiled files under `.lake/build/lib/lean` after the build. It follows imports from [VortexSheets.lean](VortexSheets.lean) and checks that every Lean source under [VortexSheets/](VortexSheets/) is reached. It rejects missing files, project axioms, unsafe or partial declarations, and split module files.
+
+The script imports the external dependencies into a fresh environment and calls Lean's `Environment.replay` on the project declarations. Each pass uses the same pinned Lean kernel as the build. The external libraries, including mathlib, remain trusted compiled inputs. Run the build first to establish which sources produced the files being replayed.
+
+For this revision, expect **60 modules and 906 distinct constants**, including generated declarations. Eight additional occurrences share theorem names. The script checks that their types, universe parameters and declaration groups agree, then replays every occurrence in three passes with 0, 7 and 1 replacements. After each pass it follows dependencies from all project constants and requires the union of their axioms to be exactly the three listed above. Success ends with `All kernel replays finished.`
 
 ## The four-test obstruction
 
@@ -58,38 +67,53 @@ Its determinant is $-\kappa m^5$. For the density $\alpha x/\sqrt{1-x^2}$ on $(-
 | [Moments](VortexSheets/Moments.lean) | Zero circulation and the exact first moment in angle coordinates. |
 | [Axis](VortexSheets/Axis.lean) | Test expansions, kernel reduction off the diagonal, and the four rows for an abstract integral satisfying linearity and invariance under a change at one point. |
 | [Frame](VortexSheets/Frame.lean) | The cofactor polynomial vanishes on the closure of compatible tables. This step requires no speed bound. |
-| [Obstruction](VortexSheets/Obstruction.lean) | The actual angular integral satisfies those laws, including one-point invariance. It gives the general zero-mass obstruction and its angular specialization. |
+| [Obstruction](VortexSheets/Obstruction.lean) | The actual angular integral satisfies those laws, including one-point invariance. The zero-mass obstruction requires a nonzero first moment. |
 | [PrandtlMunk](VortexSheets/PrandtlMunk.lean) | The main statement `prandtl_munk_density_separation` uses the singular density directly and assumes only $\alpha\ne0$. Its conclusion concerns the closure of tables in a finite-dimensional real space. |
 
 ## From Euler transport to the table
 
 [TransportBase](VortexSheets/TransportBase.lean) defines `Equilibrium` for a measurable, pointwise bounded, compactly supported representative. The velocity is the whole-plane Biot–Savart integral. `Stationary` tests the velocity minus the supplied rigid field against the derivative of every smooth compactly supported scalar test, weighted by the vorticity. [Transport](VortexSheets/Transport.lean) derives the symmetrized formula by absolute integrability and oddness. [Rows](VortexSheets/Rows.lean) defines `WeakLimit` using every real continuous test vanishing at infinity. [Charge](VortexSheets/Charge.lean) represents a signed target by an integrable weight and a measurable map into the plane.
 
-The kernel has different limits along different approaches to the diagonal. The proof in [Approximation](VortexSheets/Approximation.lean) modifies each test on sufficiently late approximants so that its row approaches the target row.
+The kernel can have direction-dependent limits at the diagonal. The proof in [Approximation](VortexSheets/Approximation.lean) modifies each test on sufficiently late approximants so that its row approaches the target row.
 
 1. [Variation](VortexSheets/Variation.lean) derives a uniform absolute mass bound $M$ using the uniform boundedness principle. [VariationSmooth](VortexSheets/VariationSmooth.lean) proves the converse characterization by smooth tests with this bound.
 2. [Heavy](VortexSheets/Heavy.lean) considers any ultrafilter refining the tails. At threshold $τ>0$, finitely many centers can carry more than $τ$ absolute mass in every neighborhood along the filter. Disjoint balls give the count. [Flatten](VortexSheets/Flatten.lean) modifies a test to be affine near those centers, keeping a fixed compact support bound and a fixed gradient Lipschitz constant $C$.
-3. [Near](VortexSheets/Near.lean) proves that removing the near-diagonal part costs at most $MκCτ$ on the approximants. The modified gradient is either constant throughout a small ball or the ball has absolute mass at most $τ$. [Product](VortexSheets/Product.lean) passes the fixed continuous cutoff to the limit using finite uniform approximations of its slices. [RowLimit](VortexSheets/RowLimit.lean) uses dominated convergence on the fixed target.
+3. [Near](VortexSheets/Near.lean) bounds the error from removing the near-diagonal part by $MκCτ$. For each sufficiently small positive cutoff radius, the estimate holds on a set of indices belonging to the ultrafilter. The modified gradient is either constant throughout a small ball or the ball has absolute mass at most $τ$. [Product](VortexSheets/Product.lean) passes the fixed continuous cutoff to the limit using finite uniform approximations of its slices. [RowLimit](VortexSheets/RowLimit.lean) uses dominated convergence on the fixed target.
 4. [WeakLimit](VortexSheets/WeakLimit.lean) intersects finitely many tails. For every tolerance, each sufficiently late index admits a full table of modified tests with the required accuracy and the actual generator at that index. This proves closure without a bound on the generators. [PMTests](VortexSheets/PMTests.lean) and [PMCharge](VortexSheets/PMCharge.lean) identify the compact tests and the signed target used in `pm_planar_table`.
 
 At full rank, [Recovery](VortexSheets/Recovery.lean) proves convergence of the supplied frames. For any convergent frames, `WeakLimit.solvesRow_of_tendsto` passes the scalar identity to the target and `WeakLimit.tendsto_interaction_of_tendsto` proves convergence of $Q$ for every unchanged test. Neither implication needs an atomless target. Frame convergence refers to the coefficients of the rigid fields. It does not assert convergence of the induced fluid velocities.
 
 The plane in Lean uses the maximum norm for neighborhoods and estimates. The physical denominator is the squared Euclidean length. The factor $κ=1/(4π)$ includes the factor of one half from symmetrization.
 
+### What the approximation theorems guarantee
+
+The target in these results is a signed `Charge` and may have atoms. A modified test can depend on the index and the tolerance.
+
+| Declaration | Conclusion |
+| --- | --- |
+| [`WeakLimit.eventually_approx`](VortexSheets/Approximation.lean) | For weak-* convergent integrable Borel densities, one smooth compactly supported test and any positive tolerance, every sufficiently late index admits a modified test with row error below that tolerance. |
+| [`WeakLimit.approximate_tests`](VortexSheets/WeakLimit.lean) | For equilibria, the row estimates hold simultaneously for a finite family. All modified rows at a given index satisfy the equation in the supplied frame. |
+| [`WeakLimit.approximate_subsequence`](VortexSheets/WeakLimit.lean) | Along any prescribed strictly increasing subsequence of equilibria, suitable indices occur arbitrarily late. |
+| [`exists_affine_flattening`](VortexSheets/Flatten.lean) | For a fixed test, one compact support bound and one gradient Lipschitz bound work for every finite set of centers and every positive tolerance. The modified test is affine near the centers and uniformly close in value and first derivative. |
+
+The flattening bounds are proved separately. The row approximation statements do not assert all those bounds for the same witnesses. The subsequence statement does not extract a limiting variation measure or estimate a defect by the sum of squared atomic masses.
+
 ## The classification theorem
 
-[Classification](VortexSheets/Classification.lean) contains the three main conclusions. For `l : LineData X` and an oriented Euclidean coordinate system `T : Rigid`, the map `l.placed T` evaluates a test on the line $x\mapsto T(x,0)$. The definition of `Attainable` quantifies over sequences of equilibria and their actual generators. The definition of `Represents` compares integrals against all real $C_0$ functions of the line coordinate.
+[Realization](VortexSheets/Realization.lean) defines the inputs to [Classification](VortexSheets/Classification.lean). For `l : LineData X` and an oriented Euclidean coordinate system `T : Rigid`, the map `l.placed T` evaluates a test on the line $x\mapsto T(x,0)$. The definition of `Attainable` quantifies over sequences of equilibria and their actual generators. The definition of `Represents` compares integrals against all real $C_0$ functions of the line coordinate.
 
 - `LineData.Nonzero.classification` proves attainability if and only if the data represent $2ω\sqrt{R^2-(x-c)^2}$ on the segment, with $R>0$ and $ω\ne0$. The real square root in Lean returns zero on negative inputs.
-- `LineData.Nonzero.classify` also gives circulation $πωR^2$ and convergence of the actual velocity generators to rotation at speed $ω$ about $T(c,0)$. `LineData.Nonzero.generator_limit` uses uniqueness of the parameters when the profile is specified.
-- `LineData.Represents.realize` uses the explicit Kirchhoff family. [EllipseVelocity](VortexSheets/EllipseVelocity.lean) computes the interior velocity by signed chord integration. [Kirchhoff](VortexSheets/Kirchhoff.lean) proves the unsymmetrized stationary equation. [Marginal](VortexSheets/Marginal.lean) evaluates slices and proves weak-* convergence.
+- `LineData.Nonzero.classify` also gives circulation $πωR^2$ and convergence of the full sequence of supplied frame coefficients to rotation at speed $ω$ about $T(c,0)$. `LineData.Nonzero.generator_limit` uses uniqueness of the parameters when the profile is specified.
+- In [Realization](VortexSheets/Realization.lean), `LineData.Represents.realize` proves weak-* convergence of the explicit `Rigid.patchSequence`. The theorem `Rigid.patch_equilibrium` proves stationarity at every index of that same sequence. The proof of `LineData.Represents.attainable` combines them. [EllipseVelocity](VortexSheets/EllipseVelocity.lean) computes the interior velocity, [Kirchhoff](VortexSheets/Kirchhoff.lean) proves the transport equation and [Marginal](VortexSheets/Marginal.lean) evaluates slices and proves convergence.
 
-[Line](VortexSheets/Line.lean) uses an integrable Borel real weight and a measurable real coordinate on an s-finite base, with each coordinate fiber null. A nonzero integral against some continuous compact test expresses nonvanishing. This covers ordinary atomless finite signed Radon measures by taking the identity coordinate on their total variation measure with the signed density as weight. That standard representation is the mathematical interpretation of the input. The exported statement takes parametrized data directly. [LineBasic](VortexSheets/LineBasic.lean) includes projection of an axis-supported diffuse charge. [ProfileMeasure](VortexSheets/ProfileMeasure.lean) extends equality to every Borel set.
+[Line](VortexSheets/Line.lean) uses a measurable, integrable real weight and a measurable real coordinate on an s-finite positive base measure. Each coordinate fiber must have zero base measure. Nonvanishing means that some continuous compactly supported test has nonzero integral. [LineBasic](VortexSheets/LineBasic.lean) includes projection of an axis-supported diffuse charge. [ProfileMeasure](VortexSheets/ProfileMeasure.lean) extends profile equality to every Borel set.
 
-[LineFrame](VortexSheets/LineFrame.lean) constructs an invertible minor. [Recovery](VortexSheets/Recovery.lean) proves convergence at full rank and closes the joint relation between tests and frames. [Quadratic](VortexSheets/Quadratic.lean) uses bounded-slope truncations and the absence of atoms to factor the resolvent pairing. [Poisson](VortexSheets/Poisson.lean), [Branch](VortexSheets/Branch.lean) and [Boundary](VortexSheets/Boundary.lean) handle signed inversion, degeneracies, and the boundary formula.
+To apply this formulation to a finite atomless signed Radon measure on the line, take its total variation as the base measure, its sign as the weight and the identity as the coordinate. This standard representation is an external step. The Lean theorem starts with `LineData`. In an arbitrary parametrization, cancellation can make the signed mass of a fiber zero even when the base measure of that fiber is positive.
+
+[LineFrame](VortexSheets/LineFrame.lean) constructs an invertible minor. [Recovery](VortexSheets/Recovery.lean) proves convergence at full rank and shows that the relation between rows and frames is closed. [Quadratic](VortexSheets/Quadratic.lean) uses bounded-slope truncations and the absence of atoms to factor the resolvent pairing. [Poisson](VortexSheets/Poisson.lean), [Branch](VortexSheets/Branch.lean) and [Boundary](VortexSheets/Boundary.lean) handle signed inversion, degeneracies, and the boundary formula.
 
 ## Scope and context
 
 For background on the symmetrized formulation and concentration, see [Schochet (1995)](https://doi.org/10.1080/03605309508821124). For the forces at the endpoints of the Prandtl–Munk sheet, see [Lopes Filho, Nussenzveig Lopes and Souza (2003)](https://doi.org/10.4310/CMS.2003.v1.n1.a6).
 
-Lean checks implications from the stated scalar transport law. Their interpretation as a fluid model, attribution to the literature and any claim of novelty require independent assessment.
+Lean checks implications from the stationary scalar transport law. The time-dependent fluid interpretation, a geometric characterization of rank by rotational symmetry, examples of discontinuity and deductions from earlier papers lie outside these checks. Attribution and historical priority require separate assessment.

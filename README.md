@@ -21,11 +21,14 @@ cd vortex-sheet-limits
 lake exe cache get $(awk '/^import Mathlib[.]/ {print $2}' VortexSheets/*.lean | sort -u)
 lake build
 lake env lean Check.lean
+lake env lean --run ReplayProject.lean
 ~~~
 
-The build checks the proofs. [Check.lean](Check.lean) reports the axioms used by 51 declarations. The expected list for each is `propext`, `Classical.choice` and `Quot.sound`.
+The build checks the proofs. [Check.lean](Check.lean) reports the axioms used by 51 selected declarations. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
 
-The [verification guide](FORMALIZATION.md) explains the hypotheses, shows how to print the theorem statements and maps the proof to the source files.
+[ReplayProject.lean](ReplayProject.lean) sends every compiled declaration in the `VortexSheets` library through the pinned Lean kernel again. It starts from the external dependencies and checks the axioms used across the whole library. A successful run ends with `All kernel replays finished.`
+
+The [verification guide](FORMALIZATION.md) explains the hypotheses, shows how to print the theorem statements and describes the scope of each check.
 
 ## Where to start
 
@@ -35,3 +38,7 @@ The [verification guide](FORMALIZATION.md) explains the hypotheses, shows how to
 | How do thin Kirchhoff ellipses realize the profiles? | [Realization](VortexSheets/Realization.lean) |
 | Why is the nonzero Prandtl–Munk sheet excluded? | [Exclusion](VortexSheets/Exclusion.lean) and [signed patches](VortexSheets/Patches.lean) |
 | How does the proof handle concentration near the diagonal? | [Approximation](VortexSheets/Approximation.lean) and [passage to the limit](VortexSheets/WeakLimit.lean) |
+
+## License
+
+The Lean formalization, verification scripts and documentation in this repository are licensed under the [Apache License, Version 2.0](LICENSE).
