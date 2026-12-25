@@ -5,3 +5,5 @@ import VortexSheets.PMChargeFacts
 import VortexSheets.Patches
 import VortexSheets.ProfileMeasure
 import VortexSheets.Classification
+import VortexSheets.JointApproximation
+import VortexSheets.StraightLimits

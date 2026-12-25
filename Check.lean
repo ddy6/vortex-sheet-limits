@@ -54,3 +54,15 @@ import VortexSheets
 #print axioms VortexSheets.LineData.Nonzero.classify
 #print axioms VortexSheets.LineData.Nonzero.generator_limit
 #print axioms VortexSheets.LineData.Nonzero.classification
+
+#print axioms VortexSheets.exists_radius_of_flat_heavyCenters
+#print axioms VortexSheets.Rigid.patch_equilibrium
+#print axioms VortexSheets.exists_controlled_approximation
+#print axioms VortexSheets.joint_approximation
+#print axioms VortexSheets.signedLine_eval
+#print axioms VortexSheets.signedLine_indicator
+#print axioms VortexSheets.signedLine_nonzero
+#print axioms VortexSheets.fields_uniform_of_generators
+#print axioms VortexSheets.classify_with_frame_fields
+#print axioms VortexSheets.straight_limits
+#print axioms VortexSheets.straight_limits_converse

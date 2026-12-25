@@ -12,6 +12,29 @@ open Lean
 
 private def isProject (n : Name) : Bool := (`VortexSheets).isPrefixOf n
 
+/-- Check the principal results by name as well as traversing every source.
+This also catches a missing theorem when its file and import disappear together.
+Use name literals so that the driver never imports the project itself. -/
+private def requiredTheorems : Array Name := #[
+  `VortexSheets.no_prandtl_munk_limit,
+  `VortexSheets.no_prandtl_munk_signed_patches,
+  `VortexSheets.prandtl_munk_variation_tendsto_atTop,
+  `VortexSheets.LineData.Nonzero.classification,
+  `VortexSheets.exists_controlled_approximation,
+  `VortexSheets.joint_approximation,
+  `VortexSheets.signedLine_eval,
+  `VortexSheets.signedLine_indicator,
+  `VortexSheets.signedLine_nonzero,
+  `VortexSheets.fields_uniform_of_generators,
+  `VortexSheets.classify_with_frame_fields,
+  `VortexSheets.straight_limits,
+  `VortexSheets.straight_limits_converse]
+
+private def checkTheorems (lookup : Name → Option ConstantInfo) : IO Unit := do
+  for n in requiredTheorems do
+    unless lookup n matches some (.thmInfo _) do
+      throw (IO.userError s!"Missing required theorem: {n}")
+
 /-- Follow the umbrella module's imports, then check coverage against the sources.
 Unreferenced build artifacts are never inputs. -/
 private def readProject : IO (Array Import × Array ConstantInfo) := do
@@ -93,6 +116,8 @@ def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let (deps, decls) ← readProject
   let (entries, alternatives) ← collectPasses decls
+  checkTheorems (fun n => entries[n]?)
+  IO.println s!"Required theorems: {requiredTheorems.size}"
   let base ← importModules deps {}
   if base.header.moduleNames.any isProject then
     throw (IO.userError "A dependency imported a project module")
@@ -106,6 +131,7 @@ def main (args : List String) : IO Unit := do
     for (n, v) in alt do current := current.insert n v
     IO.println s!"Replaying {current.size} constants with {alt.size} replacements"
     let rebuilt ← base.replay current
+    checkTheorems (fun n => rebuilt.find? n)
     checkClosure rebuilt roots
     checked := checked + alt.size
   unless entries.size + checked == decls.size do

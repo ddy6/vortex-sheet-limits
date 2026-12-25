@@ -1,15 +1,36 @@
-# Straight vortex-sheet limits in Lean 4
+# Straight vortex sheets as weak-* limits of Euler relative equilibria
 
-Which straight vortex sheets can arise as weak-* limits of relative equilibria of the two-dimensional Euler equations?
+## Theorem 2. Straight limits
 
-The [classification theorem](VortexSheets/Classification.lean) gives an exact answer for nonzero atomless signed data on a line. In a Euclidean coordinate along the line, the attainable densities are precisely the signed semicircle profiles
+Let $w_n$ be bounded, compactly supported Borel vorticities in the plane, each an [unforced Euler relative equilibrium](VortexSheets/TransportBase.lean) in a prescribed rigid frame. Suppose that the signed measures $w_n\,dA$ converge weak-* against continuous functions vanishing at infinity to a nonzero atomless finite signed measure $\mu$ supported on a line.
+
+Choose positively oriented orthonormal coordinates in which this line is the $x$-axis and write the prescribed frame fields as
 
 $$
-\lambda(x) = 2\omega\sqrt{\max\{R^2-(x-c)^2,0\}},
-\qquad R>0,\quad \omega\ne 0.
+V_n(p)=(a_n,b_n)+\Omega_n Jp,\qquad J(x,y)=(-y,x).
 $$
 
-Each approximating vorticity is bounded and compactly supported and satisfies the [unforced transport equation](VortexSheets/TransportBase.lean) in its own rigid frame. [Weak-* convergence](VortexSheets/Rows.lean) means convergence against every continuous function vanishing at infinity on the plane.
+There are unique $c\in\mathbb R$, $R>0$ and $\Omega\ne0$ such that
+
+$$
+d\mu(x,y)=2\Omega\sqrt{\max\{R^2-(x-c)^2,0\}}\,dx\,\delta_0(dy).
+$$
+
+In these coordinates the full sequence of prescribed frames satisfies
+
+$$
+(a_n,b_n,\Omega_n)\longrightarrow (0,-\Omega c,\Omega).
+$$
+
+Thus the fields $V_n$ converge uniformly on compact sets to rotation about $(c,0)$. Conversely, every such measure is a weak-* limit of constant-strength elliptical patches, with the strength varying along the sequence.
+
+**[Assembled proof of Theorem 2](VortexSheets/StraightLimits.lean#L34)** · [Converse for every profile](VortexSheets/StraightLimits.lean#L86) · [Definitions and proof guide](FORMALIZATION.md#the-classification-theorem)
+
+Both signs of vorticity may occur at each index. We assume no common bound on the supports, vorticity amplitudes, kinetic energies or frame coefficients. The limiting sheet necessarily has one sign. The convergence of the prescribed frames makes no assertion about convergence of the induced velocities.
+
+### The Prandtl–Munk sheet
+
+The translating sheet with strength $\alpha x/\sqrt{1-x^2}$ on $(-1,1)$, for $\alpha\ne0$, changes sign. It is therefore excluded, including for [finite sums of signed patches](VortexSheets/Patches.lean) in a common frame at each index. The [direct four-test proof](VortexSheets/Exclusion.lean) also gives a necessary condition for convergence on smooth compactly supported tests alone. The total absolute vorticity must tend to infinity. Existence under that weaker convergence remains open here.
 
 ## Verify the proofs
 
@@ -24,9 +45,9 @@ lake env lean Check.lean
 lake env lean --run ReplayProject.lean
 ~~~
 
-The build checks the proofs. [Check.lean](Check.lean) reports the axioms used by 51 selected declarations. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
+The build checks the proofs. [Check.lean](Check.lean) reports the axioms used by 62 selected declarations. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
 
-[ReplayProject.lean](ReplayProject.lean) sends every compiled declaration in the `VortexSheets` library through the pinned Lean kernel again. It starts from the external dependencies and checks the axioms used across the whole library. A successful run ends with `All kernel replays finished.`
+[ReplayProject.lean](ReplayProject.lean) sends every compiled declaration in the `VortexSheets` library through the pinned Lean kernel again. It starts from the external dependencies, checks that the principal theorems are present before and after each replay, and checks the axioms used across the whole library. A successful run ends with `All kernel replays finished.`
 
 The [verification guide](FORMALIZATION.md) explains the hypotheses, shows how to print the theorem statements and describes the scope of each check.
 
@@ -34,10 +55,11 @@ The [verification guide](FORMALIZATION.md) explains the hypotheses, shows how to
 
 | Question | Lean source |
 | --- | --- |
-| Which limits occur, and what happens to the rigid frames? | [Classification](VortexSheets/Classification.lean) |
+| How are signed measures on the line represented? | [Jordan parts](VortexSheets/SignedLine.lean) and [classification](VortexSheets/Classification.lean) |
+| Why do the prescribed frame fields converge locally uniformly? | [Frame fields](VortexSheets/FrameFields.lean) |
 | How do thin Kirchhoff ellipses realize the profiles? | [Realization](VortexSheets/Realization.lean) |
 | Why is the nonzero Prandtl–Munk sheet excluded? | [Exclusion](VortexSheets/Exclusion.lean) and [signed patches](VortexSheets/Patches.lean) |
-| How does the proof handle concentration near the diagonal? | [Approximation](VortexSheets/Approximation.lean) and [passage to the limit](VortexSheets/WeakLimit.lean) |
+| How does the proof handle concentration near the diagonal? | [Simultaneous approximation](VortexSheets/JointApproximation.lean#L19) and [passage to the limit](VortexSheets/WeakLimit.lean) |
 
 ## License
 

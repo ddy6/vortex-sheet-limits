@@ -1,5 +1,4 @@
-import VortexSheets.Approximation
-import VortexSheets.Transport
+import VortexSheets.JointApproximation
 
 /-!
 # Test tables from equilibria
@@ -31,11 +30,13 @@ theorem WeakLimit.approximate_tests (hw : WeakLimit w μ.eval)
       ContDiff ℝ ∞ (ψ i) ∧ HasCompactSupport (ψ i) ∧
       dist (testRow (areaEval (w n)) (ψ i)) (testRow μ.eval (φ i)) < ε ∧
       SolvesRow (a n) (b n) (Ω n) (testRow (areaEval (w n)) (ψ i)) := by
-  have h := eventually_all.mpr (fun i => hw.eventually_approx
-    (fun n => (he n).measurable) (fun n => (he n).integrable) (hφ i) (hc i) hε)
-  filter_upwards [h] with n hn
-  choose ψ hs hk hd using hn
-  exact ⟨ψ, fun i => ⟨hs i, hk i, hd i, (he n).solvesRow (hs i) (hk i)⟩⟩
+  obtain ⟨_, _, _, h⟩ := joint_approximation hφ hc
+  filter_upwards [h μ w hw (fun n => (he n).measurable)
+    (fun n => (he n).integrable) ε hε] with n hn
+  obtain ⟨ψ, hψ⟩ := hn
+  refine ⟨ψ, fun i => ?_⟩
+  obtain ⟨hs, hk, _, _, _, _, hd, hrow⟩ := hψ i
+  exact ⟨hs, hk, hd, hrow _ _ _ (he n)⟩
 
 /-- In particular the index may be taken arbitrarily far along any prescribed
 subsequence. -/

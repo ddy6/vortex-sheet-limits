@@ -48,24 +48,39 @@ theorem cutRow_tendsto (μ : Charge X) (hφ : ContDiff ℝ ∞ φ) (hc : HasComp
   tendsto_const_nhds.prodMk_nhds (tendsto_const_nhds.prodMk_nhds
     (tendsto_const_nhds.prodMk_nhds (tendsto_pairEval_cut μ hφ hc)))
 
-private theorem approximate_along (hw : WeakLimit w μ.eval)
-    (hm : ∀ n, Measurable (w n)) (hi : ∀ n, Integrable (w n))
-    (hb : ∀ n, (∫ p, |w n p|) ≤ M) (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
-    {ε : ℝ} (hε : 0 < ε) (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop) :
-    ∀ᶠ n in (U : Filter ℕ), ∃ ψ : Plane → ℝ, ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧
-      dist (testRow (areaEval (w n)) ψ) (testRow μ.eval φ) < ε := by
+/-- A single test with uniform regularity and row bounds. -/
+theorem exists_controlled_approximation {φ : Plane → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) :
+    ∃ (K : Set Plane) (C : ℝ≥0), IsCompact K ∧
+      ∀ {X : Type} [MeasurableSpace X] (μ : Charge X) (w : ℕ → Plane → ℝ),
+        WeakLimit w μ.eval → (∀ n, Measurable (w n)) → (∀ n, Integrable (w n)) →
+        ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∃ ψ : Plane → ℝ,
+          ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ K ∧
+          LipschitzWith C (fderiv ℝ ψ) ∧
+          (∀ x, ‖ψ x - φ x‖ ≤ ε / 4) ∧
+          (∀ x, ‖fderiv ℝ ψ x - fderiv ℝ φ x‖ ≤ ε / 4) ∧
+          dist (testRow (areaEval (w n)) ψ) (testRow μ.eval φ) < ε := by
+  obtain ⟨K, C, hK, hflat⟩ := exists_affine_flattening hφ hc
+  refine ⟨K, C, hK, ?_⟩
+  intro X _ μ w hw hm hi ε hε
+  obtain ⟨M, hb⟩ := uniform_variation_of_tendsto w hi
+    (fun f hf hf₀ => ⟨_, hw f ⟨hf, hf₀⟩⟩)
+  rw [eventually_iff, ← le_principal_iff, le_iff_ultrafilter]
+  intro U hU
+  apply le_principal_iff.mpr
   let t (k : ℕ) : ℝ := 1 / ((k : ℝ) + 1)
   have ht (k : ℕ) : 0 < t k := by unfold t; positivity
-  obtain ⟨K, C, hK, hflat⟩ := exists_affine_flattening hφ hc
   choose s hs using fun k => exists_finite_near_control U w hm hi hb (ht k)
-  choose ψ hψ hcomp _ hsub hlip he _ ha using fun k => hflat (s k) (t k) (ht k)
+  choose ψ hψ hcomp hsupp hsub hlip he hval ha using fun k => hflat (s k) (t k) (ht k)
   have htarg := tendsto_testRow μ hφ hc hψ hK hsub hlip he
   have herr : Tendsto (fun k => M * (κ * (C : ℝ) * t k)) atTop (𝓝 0) := by
     simpa only [mul_zero] using (tendsto_const_nhds (x := M)).mul
       ((tendsto_const_nhds (x := κ * (C : ℝ))).mul tendsto_one_div_add_atTop_nhds_zero_nat)
   have hε' : 0 < ε / 4 := by positivity
-  obtain ⟨k, htarget, hsmall⟩ :=
-    ((Metric.tendsto_nhds.mp htarg _ hε').and (herr.eventually (gt_mem_nhds hε'))).exists
+  have htiny : ∀ᶠ k in atTop, t k < ε / 4 :=
+    tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hε')
+  obtain ⟨k, htarget, hsmall, htinyk⟩ :=
+    ((Metric.tendsto_nhds.mp htarg _ hε').and
+      ((herr.eventually (gt_mem_nhds hε')).and htiny)).exists
   have hlocal : ∀ x ∈ s k, ∀ᶠ y in 𝓝 x, fderiv ℝ (ψ k) y = fderiv ℝ (ψ k) x := by
     intro x hx
     have heq := ha k x hx
@@ -79,7 +94,8 @@ private theorem approximate_along (hw : WeakLimit w μ.eval)
   have hseq := hw.cutRow_tendsto hi hb hδ (hψ k) (hcomp k)
   filter_upwards [hnear δ hδ hδd.le, (Metric.tendsto_nhds.mp hseq _ hε').filter_mono hU]
     with n hn hseqn
-  refine ⟨ψ k, hψ k, hcomp k, ?_⟩
+  refine ⟨ψ k, hψ k, hcomp k, hsupp k, hlip k,
+    fun x => (hval k x).trans htinyk.le, fun x => (he k x).trans htinyk.le, ?_⟩
   have hfirst : dist (testRow (areaEval (w n)) (ψ k)) (cutRow (areaEval (w n)) δ (ψ k))
       < ε / 4 := by
     rw [dist_testRow_cutRow]
@@ -97,9 +113,9 @@ theorem WeakLimit.eventually_approx (hw : WeakLimit w μ.eval)
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∃ ψ : Plane → ℝ, ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧
       dist (testRow (areaEval (w n)) ψ) (testRow μ.eval φ) < ε := by
-  obtain ⟨M, hb⟩ := uniform_variation_of_tendsto w hi
-    (fun f hf hf₀ => ⟨_, hw f ⟨hf, hf₀⟩⟩)
-  rw [eventually_iff, ← le_principal_iff, le_iff_ultrafilter]
-  exact fun U hU => le_principal_iff.mpr (approximate_along hw hm hi hb hφ hc hε U hU)
+  obtain ⟨_, _, _, h⟩ := exists_controlled_approximation hφ hc
+  filter_upwards [h μ w hw hm hi ε hε] with n hn
+  obtain ⟨ψ, hs, hk, _, _, _, _, hd⟩ := hn
+  exact ⟨ψ, hs, hk, hd⟩
 
 end VortexSheets
