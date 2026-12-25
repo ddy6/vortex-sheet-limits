@@ -35,22 +35,22 @@ For this revision, expect **64 modules and 924 distinct constants**, including g
 
 For a test $\phi$, write the four entries of its row as
 
-$$
+~~~math
 R_\phi(\mu)=\left(\int\phi_x\,d\mu,\ \int\phi_y\,d\mu,\,
 \int(x\phi_y-y\phi_x)\,d\mu,\ Q_\phi(\mu)\right).
-$$
+~~~
 
 The fourth entry uses the [symmetrized interaction](VortexSheets/Kernel.lean) with $z^\perp=(-z_2,z_1)$,
 
-$$
+~~~math
 Q_\phi(\mu)=\frac{1}{4\pi}\iint_{p\ne q}
 \frac{(\nabla\phi(p)-\nabla\phi(q))\cdot(p-q)^\perp}{|p-q|^2}
 \,d\mu(p)\,d\mu(q).
-$$
+~~~
 
 The kernel is zero on the diagonal. A table is **compatible** if its last column is a single real linear combination of the first three columns. In fluid terms all four equations must use the same rigid motion. Different tables may use different motions.
 
-The four smooth compactly supported tests agree near $[-1,1]\times\{0\}$ with $x^2/2$, $y$, $xy$ and $x^3y$, in that order. For an atomless sheet supported on this segment with zero total circulation, write $M_j=\int x^j\,d\lambda$, $m=M_1$ and $\kappa=1/(4\pi)$. The table becomes
+The four smooth compactly supported tests agree near $[-1,1]\times\lbrace 0\rbrace$ with $x^2/2$, $y$, $xy$ and $x^3y$, in that order. For an atomless sheet supported on this segment with zero total circulation, write $M_j=\int x^j\thinspace\mathrm{d}\lambda$, $m=M_1$ and $\kappa=1/(4\pi)$. The table becomes
 
 $$
 \begin{pmatrix}
@@ -79,13 +79,13 @@ Its determinant is $-\kappa m^5$. For the density $\alpha x/\sqrt{1-x^2}$ on $(-
 The kernel can have direction-dependent limits at the diagonal. The proof in [Approximation](VortexSheets/Approximation.lean) modifies each test on sufficiently late approximants so that its row approaches the target row.
 
 1. [Variation](VortexSheets/Variation.lean) derives a uniform absolute mass bound $M$ using the uniform boundedness principle. [VariationSmooth](VortexSheets/VariationSmooth.lean) proves the converse characterization by smooth tests with this bound.
-2. [Heavy](VortexSheets/Heavy.lean) considers any ultrafilter refining the tails. At threshold $τ>0$, finitely many centers can carry more than $τ$ absolute mass in every neighborhood along the filter. Disjoint balls give the count. [Flatten](VortexSheets/Flatten.lean) modifies a test to be affine near those centers, keeping a fixed compact support bound and a fixed gradient Lipschitz constant $C$.
-3. [Near](VortexSheets/Near.lean) bounds the error from removing the near-diagonal part by $MκCτ$. For each sufficiently small positive cutoff radius, the estimate holds on a set of indices belonging to the ultrafilter. The modified gradient is either constant throughout a small ball or the ball has absolute mass at most $τ$. [Product](VortexSheets/Product.lean) passes the fixed continuous cutoff to the limit using finite uniform approximations of its slices. [RowLimit](VortexSheets/RowLimit.lean) uses dominated convergence on the fixed target.
+2. [Heavy](VortexSheets/Heavy.lean) considers any ultrafilter refining the tails. At any positive threshold $\tau$, finitely many centers can carry more than $\tau$ absolute mass in every neighborhood along the filter. Disjoint balls give the count. [Flatten](VortexSheets/Flatten.lean) modifies a test to be affine near those centers, keeping a fixed compact support bound and a fixed gradient Lipschitz constant $C$.
+3. [Near](VortexSheets/Near.lean) bounds the error from removing the near-diagonal part by $M\kappa C\tau$. For each sufficiently small positive cutoff radius, the estimate holds on a set of indices belonging to the ultrafilter. The modified gradient is either constant throughout a small ball or the ball has absolute mass at most $\tau$. [Product](VortexSheets/Product.lean) passes the fixed continuous cutoff to the limit using finite uniform approximations of its slices. [RowLimit](VortexSheets/RowLimit.lean) uses dominated convergence on the fixed target.
 4. [JointApproximation](VortexSheets/JointApproximation.lean) intersects finitely many tails and combines the support and gradient bounds. [WeakLimit](VortexSheets/WeakLimit.lean) applies the result to equilibria. For every tolerance, each sufficiently late index admits a full table of modified tests with the required accuracy and the actual generator at that index. This proves closure without a bound on the generators. [PMTests](VortexSheets/PMTests.lean) and [PMCharge](VortexSheets/PMCharge.lean) identify the compact tests and the signed target used in `pm_planar_table`.
 
 At full rank, [Recovery](VortexSheets/Recovery.lean) proves convergence of the supplied frames. For any convergent frames, `WeakLimit.solvesRow_of_tendsto` passes the scalar identity to the target and `WeakLimit.tendsto_interaction_of_tendsto` proves convergence of $Q$ for every unchanged test. Neither implication needs an atomless target. The [frame estimate](VortexSheets/FrameFields.lean#L20) turns coefficient convergence into compact-uniform convergence of the prescribed rigid fields. Convergence of the induced fluid velocities is a separate question.
 
-The plane in Lean uses the maximum norm for neighborhoods and estimates. The physical denominator is the squared Euclidean length. The factor $κ=1/(4π)$ includes the factor of one half from symmetrization.
+The plane in Lean uses the maximum norm for neighborhoods and estimates. The physical denominator is the squared Euclidean length. The factor $\kappa=1/(4\pi)$ includes the factor of one half from symmetrization.
 
 ### What the approximation theorems guarantee
 
@@ -100,7 +100,7 @@ The target in these results is a signed `Charge` and may have atoms. A modified 
 | [`WeakLimit.approximate_subsequence`](VortexSheets/WeakLimit.lean) | Along any prescribed strictly increasing subsequence of equilibria, suitable indices occur arbitrarily late. |
 | [`exists_affine_flattening`](VortexSheets/Flatten.lean) | For a fixed test, one compact support bound and one gradient Lipschitz bound work for every finite set of centers and every positive tolerance. The modified test is affine near the centers and uniformly close in value and first derivative. |
 
-In `joint_approximation` the original family fixes one compact set and one Lipschitz constant. Given $\varepsilon>0$, at every sufficiently late index the row error is strictly below $\varepsilon$ in the maximum norm, and the value and first derivative errors are each at most $\varepsilon/4$ uniformly. For a scalar derivative, the operator norm on the maximum-norm plane dominates the Euclidean gradient norm. The stated bounds therefore suffice for the Euclidean estimates as well. The subsequence statement does not extract a limiting variation measure or estimate a defect by the sum of squared atomic masses.
+In `joint_approximation` the original family fixes one compact set and one Lipschitz constant. Given any positive tolerance $\varepsilon$, at every sufficiently late index the row error is strictly below $\varepsilon$ in the maximum norm, and the value and first derivative errors are each at most $\varepsilon/4$ uniformly. For a scalar derivative, the operator norm on the maximum-norm plane dominates the Euclidean gradient norm. The stated bounds therefore suffice for the Euclidean estimates as well. The subsequence statement does not extract a limiting variation measure or estimate a defect by the sum of squared atomic masses.
 
 ## The classification theorem
 
@@ -118,8 +118,8 @@ The same theorem supplies a realizing sequence for the recovered measure. Indepe
 
 [Realization](VortexSheets/Realization.lean) defines the inputs to [Classification](VortexSheets/Classification.lean). For `l : LineData X` and an oriented Euclidean coordinate system `T : Rigid`, the map `l.placed T` evaluates a test on the line $x\mapsto T(x,0)$. The definition of `Attainable` quantifies over sequences of equilibria and their actual generators. The definition of `Represents` compares integrals against all real $C_0$ functions of the line coordinate.
 
-- `LineData.Nonzero.classification` proves attainability if and only if the data represent $2ω\sqrt{R^2-(x-c)^2}$ on the segment, with $R>0$ and $ω\ne0$. The real square root in Lean returns zero on negative inputs.
-- `LineData.Nonzero.classify` also gives circulation $πωR^2$ and convergence of the full sequence of supplied frame coefficients to rotation at speed $ω$ about $T(c,0)$. `LineData.Nonzero.generator_limit` uses uniqueness of the parameters when the profile is specified.
+- `LineData.Nonzero.classification` proves attainability if and only if the data represent $2\omega\sqrt{R^2-(x-c)^2}$ on the segment, with positive radius $R$ and $\omega\ne0$. The real square root in Lean returns zero on negative inputs.
+- `LineData.Nonzero.classify` also gives circulation $\pi\omega R^2$ and convergence of the full sequence of supplied frame coefficients to rotation at speed $\omega$ about $T(c,0)$. `LineData.Nonzero.generator_limit` uses uniqueness of the parameters when the profile is specified.
 - In [Realization](VortexSheets/Realization.lean), `LineData.Represents.realize` proves weak-* convergence of the explicit `Rigid.patchSequence`. The theorem `Rigid.patch_equilibrium` proves stationarity at every index of that same sequence. The proof of `LineData.Represents.attainable` combines them. [EllipseVelocity](VortexSheets/EllipseVelocity.lean) computes the interior velocity, [Kirchhoff](VortexSheets/Kirchhoff.lean) proves the transport equation and [Marginal](VortexSheets/Marginal.lean) evaluates slices and proves convergence.
 
 [Line](VortexSheets/Line.lean) uses a measurable, integrable real weight and a measurable real coordinate on an s-finite positive base measure. Each coordinate fiber must have zero base measure. Nonvanishing means that some continuous compactly supported test has nonzero integral. [LineBasic](VortexSheets/LineBasic.lean) includes projection of an axis-supported diffuse charge. [ProfileMeasure](VortexSheets/ProfileMeasure.lean) extends profile equality to every Borel set.

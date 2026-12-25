@@ -2,25 +2,25 @@
 
 ## Theorem 2. Straight limits
 
-Let $w_n$ be bounded, compactly supported Borel vorticities in the plane, each an [unforced Euler relative equilibrium](VortexSheets/TransportBase.lean) in a prescribed rigid frame. Suppose that the signed measures $w_n\,dA$ converge weak-* against continuous functions vanishing at infinity to a nonzero atomless finite signed measure $\mu$ supported on a line.
+Let $w_n$ be bounded, compactly supported Borel vorticities in the plane, each an [unforced Euler relative equilibrium](VortexSheets/TransportBase.lean) in a prescribed rigid frame. Suppose that the signed measures $w_n\thinspace\mathrm{d}A$ converge weak-* against continuous functions vanishing at infinity to a nonzero atomless finite signed measure $\mu$ supported on a line.
 
 Choose positively oriented orthonormal coordinates in which this line is the $x$-axis and write the prescribed frame fields as
 
-$$
+~~~math
 V_n(p)=(a_n,b_n)+\Omega_n Jp,\qquad J(x,y)=(-y,x).
-$$
+~~~
 
-There are unique $c\in\mathbb R$, $R>0$ and $\Omega\ne0$ such that
+There is a unique triple $(c,R,\Omega)$ with $c\in\mathbb R$, positive radius $R$ and $\Omega\ne0$ such that
 
-$$
-d\mu(x,y)=2\Omega\sqrt{\max\{R^2-(x-c)^2,0\}}\,dx\,\delta_0(dy).
-$$
+~~~math
+\mathrm{d}\mu(x,y)=2\Omega\sqrt{\max\{R^2-(x-c)^2,0\}}\,\mathrm{d}x\,\delta_0(\mathrm{d}y).
+~~~
 
 In these coordinates the full sequence of prescribed frames satisfies
 
-$$
+~~~math
 (a_n,b_n,\Omega_n)\longrightarrow (0,-\Omega c,\Omega).
-$$
+~~~
 
 Thus the fields $V_n$ converge uniformly on compact sets to rotation about $(c,0)$. Conversely, every such measure is a weak-* limit of constant-strength elliptical patches, with the strength varying along the sequence.
 
